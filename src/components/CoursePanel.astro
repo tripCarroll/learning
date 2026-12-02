@@ -1,0 +1,69 @@
+---
+import { courseHref, lessonHref } from "../lib/url";
+import { lessonKey, pad } from "../lib/content";
+import type { CourseBundle } from "../lib/content";
+
+interface Props {
+  bundle: CourseBundle;
+}
+
+const { bundle } = Astro.props;
+const { course, lessons } = bundle;
+const ids = lessons.map((lesson) => lessonKey(course.id, lesson.id)).join(" ");
+const sequence = lessons.map((lesson) => ({
+  id: lessonKey(course.id, lesson.id),
+  title: lesson.data.title,
+  href: lessonHref(course.id, lesson.id),
+}));
+---
+
+<article class="course-panel">
+  <div class="course-copy">
+    <p class="kicker">Course {pad(course.data.order)} · {course.data.level}</p>
+    <h2>{course.data.title}</h2>
+    <p>{course.data.description}</p>
+    <div
+      class="bar"
+      data-progress-bar
+      data-progress-lessons={ids}
+      role="progressbar"
+      aria-label={`${course.data.title} progress`}
+      aria-valuemin="0"
+      aria-valuemax={lessons.length}
+      aria-valuenow="0"
+    >
+      <span data-progress-fill></span>
+    </div>
+    <p class="count" data-progress-count data-progress-lessons={ids}>
+      <span data-progress-done>0</span>/<span data-progress-total>{lessons.length}</span> complete
+    </p>
+    <div class="course-actions">
+      <a class="button primary" href={courseHref(course.id)}>Open the course</a>
+      {
+        sequence[0] && (
+          <a
+            class="button quiet"
+            data-continue
+            data-sequence={JSON.stringify(sequence)}
+            href={sequence[0].href}
+          >
+            <span data-continue-label>Start with {sequence[0].title}</span>
+          </a>
+        )
+      }
+    </div>
+  </div>
+  <ol class="preview-list">
+    {
+      lessons.map((lesson) => (
+        <li>
+          <a href={lessonHref(course.id, lesson.id)}>
+            <span class="num">{pad(lesson.data.order)}</span>
+            <span class="preview-title">{lesson.data.title}</span>
+            <span class="minutes">{lesson.data.minutes} min</span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</article>

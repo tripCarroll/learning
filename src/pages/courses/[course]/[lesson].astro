@@ -1,0 +1,111 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Quiz from "../../../components/Quiz.astro";
+import { getLibrary, pad, renderEntry, lessonKey } from "../../../lib/content";
+import { courseHref, lessonHref } from "../../../lib/url";
+import type { CourseEntry, LessonEntry } from "../../../lib/content";
+
+export async function getStaticPaths() {
+  const library = await getLibrary();
+  return library.flatMap(({ course, lessons }) =>
+    lessons.map((lesson, index) => ({
+      params: { course: course.id, lesson: lesson.id },
+      props: {
+        course,
+        lesson,
+        previous: index > 0 ? lessons[index - 1] : null,
+        next: index < lessons.length - 1 ? lessons[index + 1] : null,
+      },
+    })),
+  );
+}
+
+interface Props {
+  course: CourseEntry;
+  lesson: LessonEntry;
+  previous: LessonEntry | null;
+  next: LessonEntry | null;
+}
+
+const { course, lesson, previous, next } = Astro.props;
+const { Content, headings } = await renderEntry(lesson);
+const key = lessonKey(course.id, lesson.id);
+const rail = [
+  ...headings.filter((heading) => heading.depth === 2).map((heading) => ({ slug: heading.slug, text: heading.text })),
+  { slug: "check", text: "Check" },
+  { slug: "sources", text: "Sources" },
+];
+---
+
+<Base title={lesson.data.title} description={lesson.data.summary}>
+  <div class="wrap lesson-layout">
+    <article>
+      <p class="kicker lesson-kicker">
+        <a href={courseHref(course.id)}>{course.data.title}</a>
+        · Lesson {pad(lesson.data.order)}
+      </p>
+      <h1 class="lesson-title">{lesson.data.title}</h1>
+      <p class="summary">{lesson.data.summary}</p>
+      <div class="lesson-meta">
+        <span class="minutes">{lesson.data.minutes} min</span>
+        <button class="button complete" type="button" data-complete={key} aria-pressed="false">
+          <span data-complete-label>Mark complete</span>
+        </button>
+      </div>
+      <div class="prose">
+        <Content />
+      </div>
+      <Quiz lessonId={key} questions={lesson.data.check} />
+      <section id="sources" class="sources">
+        <div class="prose">
+          <h2>Sources</h2>
+          <p>
+            Pages this lesson is based on. They are TypeSafe's own docs, SDK reference, help center, or
+            marketing site unless a card says third-party.
+          </p>
+        </div>
+        <ul class="source-list">
+          {
+            lesson.data.sources.map((source) => (
+              <li>
+                <a href={source.url} rel="noopener noreferrer">
+                  {source.title}
+                </a>
+                {source.thirdParty && <span class="kind">Third-party</span>}
+                <p>{source.note}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <nav class="pager" aria-label="Lesson">
+        {
+          previous ? (
+            <a href={lessonHref(course.id, previous.id)}>
+              <small>Previous · {pad(previous.data.order)}</small>
+              <span>{previous.data.title}</span>
+            </a>
+          ) : (
+            <span></span>
+          )
+        }
+        {
+          next ? (
+            <a class="next" href={lessonHref(course.id, next.id)}>
+              <small>Next · {pad(next.data.order)}</small>
+              <span>{next.data.title}</span>
+            </a>
+          ) : (
+            <span></span>
+          )
+        }
+      </nav>
+    </article>
+    <aside class="lesson-rail" aria-label="On this page">
+      <p class="kicker">On this page</p>
+      <ol>
+        {rail.map((item) => <li><a href={`#${item.slug}`}>{item.text}</a></li>)}
+      </ol>
+    </aside>
+  </div>
+</Base>

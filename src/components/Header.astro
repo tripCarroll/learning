@@ -1,0 +1,39 @@
+---
+import { href } from "../lib/url";
+
+interface Props {
+  pathname: string;
+}
+
+const { pathname } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const rel = (pathname.startsWith(base) ? pathname.slice(base.length) : pathname).replace(/\/$/, "") || "/";
+
+function current(prefix: string): "page" | undefined {
+  if (prefix === "/") return rel === "/" ? "page" : undefined;
+  return rel === prefix || rel.startsWith(`${prefix}/`) ? "page" : undefined;
+}
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="wordmark" href={href("/")}>
+      <span class="mark" aria-hidden="true">P</span>
+      Practice
+    </a>
+    <div class="header-actions">
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+        Menu
+      </button>
+      <nav id="site-nav" class="nav" aria-label="Primary">
+        <a href={href("/")} aria-current={current("/")}>Home</a>
+        <a href={href("/courses")} aria-current={current("/courses")}>Courses</a>
+        <a href={href("/resources")} aria-current={current("/resources")}>Resources</a>
+        <a href={href("/progress")} aria-current={current("/progress")}>Progress</a>
+      </nav>
+      <button class="icon-button" type="button" data-theme-toggle aria-pressed="false" aria-label="Use dark theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>

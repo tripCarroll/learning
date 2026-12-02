@@ -1,0 +1,76 @@
+---
+import Base from "../layouts/Base.astro";
+import { getLibrary, hostOf, renderEntry } from "../lib/content";
+
+const library = await getLibrary();
+const sections = await Promise.all(
+  library.map(async (bundle) => {
+    if (!bundle.resource) return null;
+    const rendered = await renderEntry(bundle.resource);
+    return { bundle, Content: rendered.Content };
+  }),
+);
+const groups = ["article", "tool", "book", "video"] as const;
+const labels: Record<(typeof groups)[number], string> = {
+  article: "Reading",
+  tool: "Tools and references",
+  book: "Books",
+  video: "Video",
+};
+---
+
+<Base
+  title="Resources"
+  description="Curated links for each course. The Jev shelf points at TypeSafe's own docs."
+>
+  <div class="wrap">
+    <header class="hero">
+      <p class="kicker">Shelf</p>
+      <h1>Resources</h1>
+      <p class="lede">
+        Links chosen to sit next to the lessons. A link is not homework. Open it when a lesson left you wanting
+        the page it came from.
+      </p>
+    </header>
+
+    {
+      sections.map((section) => {
+        if (!section) return null;
+        const resource = section.bundle.resource;
+        if (!resource) return null;
+        const { bundle, Content } = section;
+        const items = resource.data.items;
+        return (
+          <section class="resource-group" id={bundle.course.id}>
+            <h2>{bundle.course.data.title}</h2>
+            <div class="prose">
+              <Content />
+            </div>
+            {groups.map((kind) => {
+              const group = items.filter((item) => item.kind === kind);
+              if (!group.length) return null;
+              return (
+                <div style="margin-top: 1.2rem">
+                  <p class="kicker">{labels[kind]}</p>
+                  <div class="cards">
+                    {group.map((item) => (
+                      <article class="card">
+                        <span class="kind">{item.kind}</span>
+                        <h3>{item.title}</h3>
+                        {item.by && <p class="byline">{item.by}</p>}
+                        <p>{item.note}</p>
+                        <a href={item.url} rel="noopener noreferrer">
+                          {hostOf(item.url)}
+                        </a>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </section>
+        );
+      })
+    }
+  </div>
+</Base>
