@@ -124,6 +124,12 @@ The seeded course follows TypeSafe's docs at [docs.typesafe.ai](https://docs.typ
 
 When a doc page does not publish a fact (a global rate limit, whether the listed token price is temporary), the lesson says so. Prefer those pages over third-party summaries. They disagree.
 
+## Bend 2 lessons
+
+The second course is `bend-laws`. It follows [bend-lang.com](https://bend-lang.com), the v2.0.40 README, and `bend guide`. Pages from [bend2.dev](https://bend2.dev) are used where they supply a file-by-file example, and those sources set `thirdParty: true` because that site calls itself unofficial.
+
+Snippets that say they were checked were run with Bend 2.0.40. A snippet that was not run says so. Bend 1 and HVM are a different language, and the README says they do not carry over.
+
 ## Deploy to GitHub Pages
 
 The workflow is `.github/workflows/deploy.yml`. It builds on pushes to `main` and deploys the `dist/` folder with GitHub's Pages actions.
