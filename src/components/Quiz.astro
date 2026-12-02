@@ -1,0 +1,57 @@
+---
+interface Question {
+  prompt: string;
+  choices: string[];
+  answer: number;
+  why: string;
+}
+
+interface Props {
+  lessonId: string;
+  questions: Question[];
+}
+
+const { lessonId, questions } = Astro.props;
+---
+
+<section id="check">
+  <div class="prose">
+    <h2>Check</h2>
+    <p>
+      Answer from what you just read. Pick a choice to see whether it matches the lesson, or open the reason
+      directly. Mark the lesson complete when you could explain it without this page.
+    </p>
+  </div>
+  <div class="quiz-list">
+    {
+      questions.map((question, index) => (
+        <article
+          class="quiz"
+          data-quiz
+          data-lesson={lessonId}
+          data-q={String(index)}
+          data-answer={String(question.answer)}
+        >
+          <p class="kicker">Question {index + 1} of {questions.length}</p>
+          <p class="quiz-prompt" id={`${lessonId}-q${index}`}>{question.prompt}</p>
+          <div class="quiz-choices" role="group" aria-labelledby={`${lessonId}-q${index}`}>
+            {question.choices.map((choice, choiceIndex) => (
+              <button type="button" data-choice={String(choiceIndex)} aria-pressed="false">
+                {choice}
+              </button>
+            ))}
+          </div>
+          <p class="quiz-result" data-result aria-live="polite"></p>
+          <details class="why">
+            <summary>Show the reason</summary>
+            <p>
+              <strong>{question.choices[question.answer]}</strong>
+            </p>
+            <p>{question.why}</p>
+          </details>
+        </article>
+      ))
+    }
+  </div>
+  <p class="quiz-score" data-quiz-score data-lesson={lessonId} aria-live="polite"></p>
+</section>

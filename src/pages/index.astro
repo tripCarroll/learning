@@ -1,0 +1,50 @@
+---
+import Base from "../layouts/Base.astro";
+import CoursePanel from "../components/CoursePanel.astro";
+import { getLibrary } from "../lib/content";
+
+const library = await getLibrary();
+---
+
+<Base
+  title="Practice"
+  description="Trip's workshop for learning things on purpose. The first course is Jev, TypeSafe's decision API."
+>
+  <div class="wrap">
+    <section class="hero">
+      <p class="kicker">Trip's workshop</p>
+      <h1>Go deeper, one idea at a time.</h1>
+      <p class="lede">
+        Short lessons you can finish in one sitting. Each one teaches a single idea, shows it in real code,
+        gives you something to try, then asks you to check yourself. Progress stays in this browser.
+      </p>
+    </section>
+
+    <section class="rhythm" aria-label="How a lesson works">
+      <article>
+        <strong>Concept</strong>
+        <p>One idea, small enough to hold in your head.</p>
+      </article>
+      <article>
+        <strong>Example</strong>
+        <p>The same idea in a real request or a short program.</p>
+      </article>
+      <article>
+        <strong>Exercise</strong>
+        <p>You try it, away from the answer.</p>
+      </article>
+      <article>
+        <strong>Check</strong>
+        <p>A few questions to see what stuck.</p>
+      </article>
+    </section>
+
+    <section id="courses">
+      <div class="section-head">
+        <h2>Courses</h2>
+        <p>{library.length === 1 ? "1 course" : `${library.length} courses`}</p>
+      </div>
+      {library.map((bundle) => <CoursePanel bundle={bundle} />)}
+    </section>
+  </div>
+</Base>

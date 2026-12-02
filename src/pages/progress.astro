@@ -1,0 +1,77 @@
+---
+import Base from "../layouts/Base.astro";
+import { getLibrary, lessonKey, pad } from "../lib/content";
+import { lessonHref } from "../lib/url";
+
+const library = await getLibrary();
+---
+
+<Base title="Progress" description="Lessons you have marked complete in this browser.">
+  <div class="wrap">
+    <header class="hero">
+      <p class="kicker">This browser</p>
+      <h1>Progress</h1>
+      <p class="lede">
+        Checkmarks and quiz answers are stored in localStorage on this device. They do not sync to an account.
+        Clearing site data clears them.
+      </p>
+    </header>
+    <noscript>
+      <p class="note">Progress and quiz feedback need JavaScript. The lessons themselves stay readable.</p>
+    </noscript>
+
+    {
+      library.map(({ course, lessons }) => {
+        const ids = lessons.map((lesson) => lessonKey(course.id, lesson.id)).join(" ");
+        return (
+          <section style="margin-bottom: 2.5rem">
+            <div class="section-head">
+              <h2>{course.data.title}</h2>
+              <p data-progress-count data-progress-lessons={ids}>
+                <span data-progress-done>0</span>/<span data-progress-total>{lessons.length}</span> complete
+              </p>
+            </div>
+            <div
+              class="bar"
+              data-progress-bar
+              data-progress-lessons={ids}
+              role="progressbar"
+              aria-label={`${course.data.title} progress`}
+              aria-valuemin="0"
+              aria-valuemax={lessons.length}
+              aria-valuenow="0"
+            >
+              <span data-progress-fill></span>
+            </div>
+            <ol class="lesson-index">
+              {lessons.map((lesson) => {
+                const key = lessonKey(course.id, lesson.id);
+                return (
+                  <li data-lesson-row={key}>
+                    <a href={lessonHref(course.id, lesson.id)}>
+                      <span class="num">{pad(lesson.data.order)}</span>
+                      <span>
+                        <h2>{lesson.data.title}</h2>
+                        <p>{lesson.data.summary}</p>
+                      </span>
+                      <span class="status-col">
+                        <span class="dot" aria-hidden="true">
+                          <svg viewBox="0 0 16 16" width="10" height="10">
+                            <path d="M3 8.2 6.2 11.5 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                          </svg>
+                        </span>
+                        <span data-status>Not completed</span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        );
+      })
+    }
+
+    <button class="button danger" type="button" data-reset-progress>Reset progress on this browser</button>
+  </div>
+</Base>

@@ -1,0 +1,102 @@
+---
+import Base from "../../layouts/Base.astro";
+import { getLibrary, pad, renderEntry, lessonKey } from "../../lib/content";
+import { href, lessonHref } from "../../lib/url";
+import type { CourseBundle } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const library = await getLibrary();
+  return library.map((bundle) => ({
+    params: { course: bundle.course.id },
+    props: { bundle },
+  }));
+}
+
+interface Props {
+  bundle: CourseBundle;
+}
+
+const { bundle } = Astro.props;
+const { course, lessons, resource } = bundle;
+const { Content } = await renderEntry(course);
+const ids = lessons.map((lesson) => lessonKey(course.id, lesson.id)).join(" ");
+---
+
+<Base title={course.data.title} description={course.data.description}>
+  <div class="wrap">
+    <p class="kicker"><a href={href("/courses")}>Courses</a> · {pad(course.data.order)}</p>
+    <h1 class="lesson-title">{course.data.title}</h1>
+    <p class="summary">{course.data.description}</p>
+    <p class="kicker" style="margin-bottom: 0.8rem">{course.data.level}</p>
+    <div
+      class="bar"
+      data-progress-bar
+      data-progress-lessons={ids}
+      role="progressbar"
+      aria-label={`${course.data.title} progress`}
+      aria-valuemin="0"
+      aria-valuemax={lessons.length}
+      aria-valuenow="0"
+    >
+      <span data-progress-fill></span>
+    </div>
+    <p class="count" data-progress-count data-progress-lessons={ids}>
+      <span data-progress-done>0</span>/<span data-progress-total>{lessons.length}</span> complete
+    </p>
+
+    <div class="prose" style="margin-top: 1.5rem">
+      <Content />
+    </div>
+
+    <h2 class="h-display" style="font-size: 2rem; margin: 2rem 0 0.4rem">Lessons</h2>
+    <ol class="lesson-index">
+      {
+        lessons.map((lesson) => {
+          const key = lessonKey(course.id, lesson.id);
+          return (
+            <li data-lesson-row={key}>
+              <a href={lessonHref(course.id, lesson.id)}>
+                <span class="num">{pad(lesson.data.order)}</span>
+                <span>
+                  <h2>{lesson.data.title}</h2>
+                  <p>{lesson.data.summary}</p>
+                </span>
+                <span class="status-col">
+                  <span class="dot" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" width="10" height="10">
+                      <path d="M3 8.2 6.2 11.5 13 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                  </span>
+                  <span>{lesson.data.minutes} min</span>
+                  <span class="sr-only" data-status>Not completed</span>
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+    {
+      resource && (
+        <p style="margin-top: 1.5rem">
+          <a class="button" href={`${href("/resources")}#${course.id}`}>
+            Resources for this course
+          </a>
+        </p>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+</style>

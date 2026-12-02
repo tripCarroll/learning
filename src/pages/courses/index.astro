@@ -1,0 +1,21 @@
+---
+import Base from "../../layouts/Base.astro";
+import CoursePanel from "../../components/CoursePanel.astro";
+import { getLibrary } from "../../lib/content";
+
+const library = await getLibrary();
+---
+
+<Base title="Courses" description="Courses in Practice. Each one is a sequence of short lessons.">
+  <div class="wrap">
+    <header class="hero">
+      <p class="kicker">Shelf</p>
+      <h1>Courses</h1>
+      <p class="lede">
+        A course is an ordered set of lessons on one topic. More topics can sit beside this one. Add a course
+        file and the shelf grows.
+      </p>
+    </header>
+    {library.map((bundle) => <CoursePanel bundle={bundle} />)}
+  </div>
+</Base>
